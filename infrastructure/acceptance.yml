@@ -1,0 +1,27 @@
+# Only merged into a newly named disposable project. No host paths or exposed ports.
+x-test: &test
+  env_file: !reset []
+  volumes:
+    - verification:/srv/data
+  environment:
+    HOS_ACCEPTANCE: "1"
+    DATABASE_URL: sqlite:////srv/data/acceptance.db
+    AI_PROVIDER: demo
+    JOB_POLL_INTERVAL_SECONDS: "0.3"
+    LEARNING_AUTO_PROMOTION: "false"
+    EMBEDDING_BASE_URL: ""
+services:
+  init:
+    <<: *test
+  api:
+    <<: *test
+    ports: !reset []
+  worker:
+    <<: *test
+  web:
+    ports: !reset []
+volumes:
+  verification:
+networks:
+  default:
+    internal: true

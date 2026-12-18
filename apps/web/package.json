@@ -1,0 +1,41 @@
+{
+  "name": "hospitality-console",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "check": "tsc --noEmit",
+    "lint": "eslint app components lib",
+    "format": "prettier --write app components lib --ignore-path .prettierignore",
+    "test": "node --experimental-strip-types --test tests/*.test.mts",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "5.2.2",
+    "@radix-ui/react-slot": "1.2.4",
+    "@tanstack/react-query": "5.90.12",
+    "class-variance-authority": "0.7.1",
+    "lucide-react": "0.561.0",
+    "next": "16.5.3",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "react-hook-form": "7.68.0",
+    "recharts": "3.5.1",
+    "react-is": "^19.2.3",
+    "zod": "4.1.13"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "@tailwindcss/postcss": "4.1.18",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "16.5.3",
+    "prettier": "3.7.4",
+    "tailwindcss": "4.1.18",
+    "typescript": "5.9.3"
+  }
+}

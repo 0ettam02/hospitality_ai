@@ -1,0 +1,68 @@
+name: hospitality_local
+
+x-backend: &backend
+  image: hospitality-ai-api:local
+  pull_policy: never
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: sqlite:////srv/data/hospitality.db
+    AI_BASE_URL: ${DOCKER_AI_BASE_URL:-http://host.docker.internal:8001/v1}
+    EMBEDDING_BASE_URL: ${DOCKER_EMBEDDING_BASE_URL:-}
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  volumes:
+    - ./data:/srv/data
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  init:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: infrastructure/api.Dockerfile
+      args:
+        INSTALL_OPTIMIZER: ${INSTALL_OPTIMIZER:-false}
+    command: ["sh", "-ec", "alembic upgrade head && python -m app.services.seed"]
+  api:
+    <<: *backend
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  worker:
+    <<: *backend
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    command: ["python", "-m", "app.workers.runner"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.health"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  web:
+    image: hospitality-ai-web:local
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: infrastructure/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    security_opt: ["no-new-privileges:true"]

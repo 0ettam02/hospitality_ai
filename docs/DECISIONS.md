@@ -1,0 +1,12 @@
+# Decisioni e assunzioni
+
+1. **Radice esistente.** Il workspace iniziale era vuoto. La radice ospita direttamente Makefile, configurazioni, apps e docs. La sandbox nega la scrittura di `.git`, per cui non ci sono metadati Git o commit locali.
+2. **Confine del prodotto.** Una struttura è un tenant. Un utente con membership in due strutture deve sceglierne esplicitamente una. Il PMS e i messaggi sono simulazioni locali. Tutti gli ospiti del seed sono sintetici.
+3. **Storage.** SQLAlchemy Core gestisce connessioni e transazioni. Le query parametrizzate e la migrazione SQL sono inizialmente SQLite-specifiche. La migrazione a PostgreSQL richiederà modifiche nel repository, nella coda e negli indici.
+4. **Grafo.** I checkpoint sono salvati dal repository applicativo per garantire coerenza con le modifiche locali. Il grafo è aciclico e consuma una classificazione per tentativo. La memoria recuperata non può cambiare permessi.
+5. **Procedura corretta.** Il beneficio fedeltà azzera un preventivo alle ore indicate, senza concedere un addebito o un rimborso. La scelta di 30 € e della soglia 14 nella demo serve a rendere leggibile il confronto. Il consenso alla regola è dell'hotel.
+6. **Insegnamento.** Si usa testo scritto. Le nuove competenze riusano strumenti autorizzati con rami limitati. L'ottimizzazione parametrica riguarda il late check-out. Ogni competenza attiva può apprendere nuove frasi da errori di classificazione verificati. La generazione di una nuova capacità a partire da strumenti non registrati è esclusa.
+7. **Operazioni.** Un solo worker e un solo processo API sono la topologia iniziale. Il controllo dei job è a polling. Il browser non richiede un account esterno. I modelli sono configurabili dal gestore dell'installazione.
+8. **Qualità.** Le verifiche eseguite con gli adattatori offline sono distinte dai test di integrazione da ripetere sullo stack completo. I lockfile devono essere risolti dai registri prima della prima release.
+9. **Workstation.** Per il trasferimento si assume Linux con Docker Engine locale e plugin Compose. La memoria video, il sistema operativo e il modello di GPU del PC destinatario restano ignoti. Il percorso CPU non richiede CUDA. L'installazione di componenti proprietari è esclusa dall'automazione.
+10. **Prove separate.** Il controllo HTTP usa un progetto temporaneo e dati sintetici. Il controllo dell'inferenza usa soltanto richieste fisse. La prima build risolve e salva i lockfile se assenti. L'esecuzione isolata da Internet usa immagini già prodotte.
