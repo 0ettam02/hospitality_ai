@@ -16,11 +16,19 @@ import { Learning, Skills } from "@/components/learning"
 import { Settings, Memory, PMS, Records } from "@/components/hotel"
 
 const pages = [
-  ["home", "Panoramica", LayoutDashboard, <Dashboard />, "Operatività"], ["command", "AI Command Center", SquareTerminal, <Tasks command />],
-  ["tasks", "Task", ClipboardList, <Tasks />], ["approvals", "Approvazioni", ShieldCheck, <Approvals />], ["pms", "Hotel PMS", BedDouble, <PMS />],
-  ["agents", "Agenti", Bot, <Agents />, "Intelligenza"], ["teach", "Teach Mode", GraduationCap, <Teach />], ["skills", "Competenze", Layers3, <Skills />],
-  ["learning", "Apprendimento", BrainCircuit, <Learning />], ["memory", "Memoria", Database, <Memory />],
-  ["integrations", "Integrazioni", Blocks, <Records />, "Sistema"], ["audit", "Registro attività", ScrollText, <Records audit />], ["settings", "Impostazioni", Settings2, <Settings />]
+  ["home", "Panoramica", LayoutDashboard, Dashboard, "Operatività"],
+  ["command", "AI Command Center", SquareTerminal, () => <Tasks command />],
+  ["tasks", "Task", ClipboardList, Tasks],
+  ["approvals", "Approvazioni", ShieldCheck, Approvals],
+  ["pms", "Hotel PMS", BedDouble, PMS],
+  ["agents", "Agenti", Bot, Agents, "Intelligenza"],
+  ["teach", "Teach Mode", GraduationCap, Teach],
+  ["skills", "Competenze", Layers3, Skills],
+  ["learning", "Apprendimento", BrainCircuit, Learning],
+  ["memory", "Memoria", Database, Memory],
+  ["integrations", "Integrazioni", Blocks, Records, "Sistema"],
+  ["audit", "Registro attività", ScrollText, () => <Records audit />],
+  ["settings", "Impostazioni", Settings2, Settings],
 ] as const
 function Console() {
   const query = useQueryClient()
@@ -47,8 +55,14 @@ function Console() {
   if (me.isPending) return <div className="skeleton" />
   if (!user) return <Login onLogin={u => query.setQueryData(["me"], u)} />
   if (!hotel) return <div className="empty">{hotels.isPending ? "Caricamento…" : "Nessun hotel accessibile"}<Button onClick={() => hotels.refetch()}>Riprova</Button></div>
-  const active = pages.find(p => p[0] === page) || pages[0]
-  const go = (next: string) => { location.hash = next; setPage(next); toggle(false); window.scrollTo(0, 0) }
+  const [activeKey, activeTitle, , ActivePage] = pages.find(p => p[0] === page) || pages[0]
+  const go = (next: string) => {
+    const hash = "#" + next
+    if (window.location.hash !== hash) window.history.pushState(null, "", hash)
+    setPage(next)
+    toggle(false)
+    window.scrollTo(0, 0)
+  }
   const run: Session["run"] = async (path, body = {}, method = "POST", message = "Operazione completata") => {
     working(true)
     try {
@@ -74,8 +88,8 @@ function Console() {
         <Button variant="ghost" aria-label="Cambia tema" onClick={() => { localStorage.setItem("theme", dark ? "light" : "dark"); theme(!dark) }}>{dark ? <Sun /> : <Moon />}</Button>
         <Button variant="ghost" aria-label="Notifiche" onClick={() => go("approvals")}><Bell />{!!analytics?.pending && <i />}</Button>
       </header>
-        <main key={hotel.id + active[0]}><div className="between heading"><div><small>Console <ChevronRight />{active[1]}</small>
-          <h1>{page === "home" ? "Panoramica operativa" : active[1]}</h1></div>
+        <main key={hotel.id + activeKey}><div className="between heading"><div><small>Console <ChevronRight />{activeTitle}</small>
+          <h1>{page === "home" ? "Panoramica operativa" : activeTitle}</h1></div>
           {page !== "command" && write && <Button onClick={() => go("command")}><Plus />Nuovo task</Button>}</div>
           {status.isError ? <p className="notice" role="alert">Stato del sistema non raggiungibile. Verifica il servizio API.</p>
             : ready && !ready.ready && <p className="notice" role="alert">
@@ -83,7 +97,7 @@ function Console() {
               {!ready.worker && "Worker non attivo. I task e le valutazioni restano in coda. "}
               {!ready.available && "Modello non raggiungibile. Controlla il server locale e il nome del modello."}
             </p>}
-          {active[3]}</main></div>
+          <ActivePage /></main></div>
       {toast && <div role="status" className="toast"><CheckCircle2 />{toast}<button aria-label="Chiudi" onClick={() => say("")}><X /></button></div>}</div>
   </Context.Provider>
 }

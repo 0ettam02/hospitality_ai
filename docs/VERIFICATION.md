@@ -1,5 +1,17 @@
 # Registro delle verifiche locali
 
+## Verifica della CI in modalità demo del 18 dicembre 2026
+
+Su macOS arm64 con Python 3.12.16, uv 0.14.0, Node.js 22.24.0 e npm 10.9.9, `make setup` ha inizializzato un database SQLite temporaneo e generato entrambi i lockfile. `uv lock --check` è riuscito anche con uv 0.9.18, la versione dell'immagine API. Una seconda installazione npm con `ci --offline --ignore-scripts` ha verificato il lockfile della console.
+
+- `make types` ha lasciato invariato `apps/web/lib/api.ts`.
+- `make test proof lint` ha superato 30 test Python, 7 test web, la prova di riavvio e ripristino da snapshot, Ruff, TypeScript ed ESLint.
+- `npm --prefix apps/web run build` e `make e2e` hanno avuto esito positivo. Chromium ha completato entrambi gli scenari con API, worker e console in esecuzione su localhost.
+
+`make doctor` ha rilevato l'assenza di Docker. Il job `containers` resta da verificare su un host con Docker e Compose. La prova locale usa il provider demo e dati sintetici.
+
+## Ambiente delle verifiche offline precedenti
+
 Ambiente macOS arm64 con Python 3.12.16 recuperato dalla cache utente, SQLite 3.54.1, FastAPI 0.120.4, HTTPX 0.28.1 e Pydantic 2.14.4 in cache. Il manifest standard specifica Pydantic 2.12.5. Le dipendenze in cache non equivalgono a una risoluzione di uv.
 
 ## Prove eseguite
@@ -39,6 +51,6 @@ PROOF_ADAPTERS=offline python3.12 scripts/proof.py
 
 Il percorso di validazione ordinario è `make setup && make test proof lint` seguito da build ed E2E come da README.
 
-## Limiti riscontrati
+## Limiti delle verifiche offline precedenti
 
 Il sandbox ha rifiutato la creazione di `.git` e il bind su 127.0.0.1. I nomi di PyPI e del registro npm non erano risolvibili. Mancano uv, npm, Docker, pytest, Ruff, Alembic, SQLAlchemy, LangGraph e diverse dipendenze web. Non è stato possibile produrre veri lockfile, avviare i server su socket, eseguire un build Next.js, la suite Playwright, Docker Compose, il typecheck completo o l'integrazione con i modelli. Nessun peso è stato scaricato. I test su provider reali, embedding e DSPy/GEPA sono da eseguire. Non considerare soddisfatta l'intera Definition of Done prima di queste verifiche.

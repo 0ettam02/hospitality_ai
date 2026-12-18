@@ -58,7 +58,7 @@ cat data/initial-password
 make dev
 ```
 
-`make setup` esegue il primo sync, installa la console, applica Alembic e avvia il seed idempotente. `make dev` ripete l'inizializzazione e avvia API, worker e Next.js fino a Ctrl+C. Per terminali separati usare `make api`, `make worker` e `make web`. La root del repository è la directory di lavoro anche per le migrazioni. Per generare i lockfile con accesso ai registri usare `make lock`, verificare e versionare `uv.lock` e `apps/web/package-lock.json`. La consegna corrente non include lockfile risolti.
+`make setup` esegue il primo sync, installa la console, applica Alembic e avvia il seed idempotente. `make dev` ripete l'inizializzazione e avvia API, worker e Next.js fino a Ctrl+C. Per terminali separati usare `make api`, `make worker` e `make web`. La root del repository è la directory di lavoro anche per le migrazioni. Quando cambiano le dipendenze, eseguire `make lock` con accesso ai registri, verificare e versionare `uv.lock` e `apps/web/package-lock.json`.
 
 | Servizio | Indirizzo |
 |---|---|

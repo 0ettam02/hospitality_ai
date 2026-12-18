@@ -1,6 +1,6 @@
 """Exercise the launcher with a command recorder. No daemon or real images are used."""
+
 from pathlib import Path
-import os
 import shutil
 import subprocess
 import tempfile
@@ -36,8 +36,14 @@ class Bootstrap(unittest.TestCase):
     def invoke(self, action, code=0, **options):
         log = self.root / "calls"
         env = dict(PATH=f"{self.root}:/usr/bin:/bin", CALLS=str(log), **options)
-        result = subprocess.run(["bash", "scripts/local.sh", action], cwd=self.root, env=env,
-                                capture_output=True, text=True, timeout=10)
+        result = subprocess.run(
+            ["bash", "scripts/local.sh", action],
+            cwd=self.root,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
         self.assertEqual(result.returncode, code, result.stderr)
         return log.read_text()
 
