@@ -1,5 +1,11 @@
 # Registro delle verifiche locali
 
+## Runner di GitHub Actions del 20 dicembre 2026
+
+Il job `integration` usa `ubuntu-24.04`. Con Playwright 1.57.0 la simulazione dell'installazione di Chromium ha riprodotto l'errore sulle dipendenze per Ubuntu 26.04 x64. Per Ubuntu 24.04 x64 ha restituito i pacchetti di sistema e gli indirizzi di download dei browser.
+
+Su macOS arm64, con un database demo dedicato, sono passati `make test proof lint`, la build Next.js e i due test di `make e2e`. L'installazione effettiva su Ubuntu resta da confermare alla prossima esecuzione del workflow su GitHub.
+
 ## Verifica della CI in modalità demo del 18 dicembre 2026
 
 Su macOS arm64 con Python 3.12.16, uv 0.14.0, Node.js 22.24.0 e npm 10.9.9, `make setup` ha inizializzato un database SQLite temporaneo e generato entrambi i lockfile. `uv lock --check` è riuscito anche con uv 0.9.18, la versione dell'immagine API. Una seconda installazione npm con `ci --offline --ignore-scripts` ha verificato il lockfile della console.

@@ -4,7 +4,8 @@ permissions:
   contents: read
 jobs:
   integration:
-    runs-on: ubuntu-latest
+    # Playwright 1.57.0 supporta Chromium su Ubuntu 24.04, ma non su 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       AI_PROVIDER: demo
