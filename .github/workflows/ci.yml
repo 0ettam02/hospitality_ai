@@ -25,10 +25,26 @@ jobs:
       - run: make test proof lint
       - run: npm --prefix apps/web run build
       - run: cd apps/web && npx playwright install --with-deps chromium
-      - run: |
-          make api &
-          make worker &
-          npm --prefix apps/web run start &
+      - name: Test end-to-end con servizi locali
+        shell: bash
+        env:
+          PYTHONPATH: apps/api
+        run: |
+          pids=()
+          start_service() {
+            "$@" &
+            pids+=("$!")
+          }
+          cleanup() {
+            kill "${pids[@]}" 2>/dev/null || true
+            wait
+          }
+          trap cleanup EXIT
+
+          # I servizi usano la venv di make setup senza mantenere il lock sulla cache di uv.
+          start_service .venv/bin/python -m uvicorn app.main:app --no-access-log
+          start_service .venv/bin/python -m app.workers.runner
+          start_service apps/web/node_modules/.bin/next start apps/web --hostname 127.0.0.1
           curl --retry 30 --retry-connrefused --retry-delay 1 -fsS 'http://localhost:3000/api/v1/ready?strict=true'
           make e2e
   containers:

@@ -1,5 +1,13 @@
 # Registro delle verifiche locali
 
+## Pulizia della cache di uv del 21 dicembre 2026
+
+Su macOS arm64 con uv 0.14.0 e una cache temporanea, `uv cache prune --ci` ha restituito il codice 2 mentre un processo `uv run` era attivo. La pulizia è riuscita dopo il suo arresto. Per riprodurre il problema è stato usato un timeout di due secondi solo nella prova locale.
+
+Lo step E2E di `integration` avvia API e worker con Python da `.venv` e la console con Next.js. All'uscita termina i tre processi e ne attende la chiusura. Lo step Bash estratto dal workflow è stato eseguito su un database demo dedicato sia con un errore simulato di `make e2e` (codice 42 conservato) sia con i due test Chromium superati (codice 0). In entrambi i casi le porte 3000 e 8000 e il lock del worker sono risultati liberi e `uv cache prune --ci` è riuscito.
+
+Sono passati anche `make test proof lint` e la build Next.js. La verifica della fase finale di `setup-uv` sul runner Ubuntu resta da confermare su GitHub.
+
 ## Runner di GitHub Actions del 20 dicembre 2026
 
 Il job `integration` usa `ubuntu-24.04`. Con Playwright 1.57.0 la simulazione dell'installazione di Chromium ha riprodotto l'errore sulle dipendenze per Ubuntu 26.04 x64. Per Ubuntu 24.04 x64 ha restituito i pacchetti di sistema e gli indirizzi di download dei browser.
